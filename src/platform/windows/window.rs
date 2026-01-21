@@ -1,10 +1,16 @@
 use windows::Win32::{
-    Foundation::{HWND, LPARAM, LRESULT, WPARAM}, Graphics::Gdi::{BI_RGB, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, GetDC, RGBQUAD, ReleaseDC, SRCCOPY, StretchDIBits}, UI::WindowsAndMessaging::{DefWindowProcW, PostQuitMessage, WM_DESTROY, WM_SIZE}
+    Foundation::{HWND, LPARAM, LRESULT, WPARAM},
+    Graphics::Gdi::{
+        BI_RGB, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, GetDC, RGBQUAD, ReleaseDC, SRCCOPY,
+        StretchDIBits,
+    },
+    UI::WindowsAndMessaging::{DefWindowProcW, PostQuitMessage, WM_DESTROY, WM_SIZE},
 };
 
 use crate::{
     Event,
-    platform::{event_channel::send_event, window::PlatformWindow}, renderer::Framebuffer,
+    platform::{event_channel::send_event, window::PlatformWindow},
+    renderer::Framebuffer,
 };
 
 pub(crate) struct WindowsWindow {
@@ -36,7 +42,7 @@ impl WindowsWindow {
             bmiColors: [RGBQUAD::default(); 1],
         };
 
-        unsafe { 
+        unsafe {
             StretchDIBits(
                 hdc,
                 0,
@@ -50,11 +56,13 @@ impl WindowsWindow {
                 Some(fb.pixels_raw().as_ptr() as *const _),
                 &bitmap_info,
                 DIB_RGB_COLORS,
-                SRCCOPY
+                SRCCOPY,
             );
         }
 
-        unsafe { ReleaseDC(Some(self.hwnd), hdc); }
+        unsafe {
+            ReleaseDC(Some(self.hwnd), hdc);
+        }
     }
 }
 
@@ -78,8 +86,10 @@ pub(crate) unsafe extern "system" fn wndproc(
                 w: width,
                 h: height,
             });
+        }
+        _ => unsafe {
+            return DefWindowProcW(hwnd, msg, wparam, lparam);
         },
-        _ => unsafe { return DefWindowProcW(hwnd, msg, wparam, lparam); },
     };
 
     unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) }

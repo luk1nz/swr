@@ -12,7 +12,7 @@ pub(crate) struct Pixel {
 pub(crate) struct Framebuffer {
     width: u32,
     height: u32,
-    buffer: Vec<Pixel>
+    buffer: Vec<Pixel>,
 }
 
 impl Framebuffer {
@@ -52,7 +52,7 @@ impl Framebuffer {
         unsafe {
             std::slice::from_raw_parts(
                 self.buffer.as_ptr() as *const u8,
-                self.buffer.len() * std::mem::size_of::<Pixel>()
+                self.buffer.len() * std::mem::size_of::<Pixel>(),
             )
         }
     }
@@ -65,9 +65,7 @@ impl Framebuffer {
 
     pub(crate) fn clear(&mut self, color: Color) {
         let pixel: Pixel = color.into();
-        self.buffer
-            .iter_mut()
-            .for_each(|p| *p = pixel);
+        self.buffer.iter_mut().for_each(|p| *p = pixel);
     }
 }
 
@@ -80,12 +78,12 @@ impl From<Color> for Pixel {
             a: (value.a * 255.0) as u8,
         }
     }
-} 
+}
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    
+
     #[test]
     fn new_framebuffer_test() {
         let fb = Framebuffer::new(200, 100);
@@ -93,13 +91,13 @@ mod tests {
         assert_eq!(fb.height(), 100);
         assert_eq!(fb.pixels().len(), (200 * 100) as usize);
     }
-    
+
     #[test]
     fn set_pixel_test() {
         let mut fb = Framebuffer::new(200, 100);
         fb.set_pixel(0, 3, Color::RED);
         let pixel = fb.pixel(0, 3);
-        
+
         assert_eq!(0, pixel.b);
         assert_eq!(0, pixel.g);
         assert_eq!(255, pixel.r);
@@ -111,10 +109,13 @@ mod tests {
         let mut fb = Framebuffer::new(10, 10);
         fb.clear(Color::BLUE);
 
-        let test_pixel =  Pixel { b: 255, g: 0, r: 0, a: 255};
-        fb.pixels()
-            .iter()
-            .for_each(|p| assert_eq!(*p, test_pixel));
+        let test_pixel = Pixel {
+            b: 255,
+            g: 0,
+            r: 0,
+            a: 255,
+        };
+        fb.pixels().iter().for_each(|p| assert_eq!(*p, test_pixel));
     }
 
     #[test]
@@ -122,7 +123,7 @@ mod tests {
         let mut fb = Framebuffer::new(2, 1);
         fb.set_pixel(0, 0, Color::RED);
         let raw = fb.pixels_raw();
-        
+
         // First pixel should be RED in BGRA: [0, 0, 255, 255]
         assert_eq!(&raw[0..4], &[0, 0, 255, 255]);
     }
@@ -130,19 +131,59 @@ mod tests {
     #[test]
     fn pixel_at_different_positions() {
         let mut fb = Framebuffer::new(10, 10);
-        
+
         // Test corners and middle
-        fb.set_pixel(0, 0, Color::RED);      // top-left
-        fb.set_pixel(9, 0, Color::GREEN);    // top-right
-        fb.set_pixel(0, 9, Color::BLUE);     // bottom-left
-        fb.set_pixel(9, 9, Color::WHITE);    // bottom-right
-        fb.set_pixel(5, 5, Color::BLACK);    // middle
-        
-        assert_eq!(fb.pixel(0, 0), Pixel { b: 0, g: 0, r: 255, a: 255 });
-        assert_eq!(fb.pixel(9, 0), Pixel { b: 0, g: 255, r: 0, a: 255 });
-        assert_eq!(fb.pixel(0, 9), Pixel { b: 255, g: 0, r: 0, a: 255 });
-        assert_eq!(fb.pixel(9, 9), Pixel { b: 255, g: 255, r: 255, a: 255 });
-        assert_eq!(fb.pixel(5, 5), Pixel { b: 0, g: 0, r: 0, a: 255 });
+        fb.set_pixel(0, 0, Color::RED); // top-left
+        fb.set_pixel(9, 0, Color::GREEN); // top-right
+        fb.set_pixel(0, 9, Color::BLUE); // bottom-left
+        fb.set_pixel(9, 9, Color::WHITE); // bottom-right
+        fb.set_pixel(5, 5, Color::BLACK); // middle
+
+        assert_eq!(
+            fb.pixel(0, 0),
+            Pixel {
+                b: 0,
+                g: 0,
+                r: 255,
+                a: 255
+            }
+        );
+        assert_eq!(
+            fb.pixel(9, 0),
+            Pixel {
+                b: 0,
+                g: 255,
+                r: 0,
+                a: 255
+            }
+        );
+        assert_eq!(
+            fb.pixel(0, 9),
+            Pixel {
+                b: 255,
+                g: 0,
+                r: 0,
+                a: 255
+            }
+        );
+        assert_eq!(
+            fb.pixel(9, 9),
+            Pixel {
+                b: 255,
+                g: 255,
+                r: 255,
+                a: 255
+            }
+        );
+        assert_eq!(
+            fb.pixel(5, 5),
+            Pixel {
+                b: 0,
+                g: 0,
+                r: 0,
+                a: 255
+            }
+        );
     }
 
     #[test]
@@ -157,9 +198,14 @@ mod tests {
         let mut fb = Framebuffer::new(5, 5);
         fb.set_pixel(2, 2, Color::RED);
         fb.clear(Color::GREEN);
-        
+
         // All pixels should be green, including the one we set to red
-        let green = Pixel { b: 0, g: 255, r: 0, a: 255 };
+        let green = Pixel {
+            b: 0,
+            g: 255,
+            r: 0,
+            a: 255,
+        };
         assert_eq!(fb.pixel(2, 2), green);
         assert_eq!(fb.pixel(0, 0), green);
     }
@@ -168,8 +214,15 @@ mod tests {
     fn default_pixel_is_transparent_black() {
         let fb = Framebuffer::new(1, 1);
         let pixel = fb.pixel(0, 0);
-        
-        assert_eq!(pixel, Pixel { b: 0, g: 0, r: 0, a: 0 });
-    }
 
+        assert_eq!(
+            pixel,
+            Pixel {
+                b: 0,
+                g: 0,
+                r: 0,
+                a: 0
+            }
+        );
+    }
 }

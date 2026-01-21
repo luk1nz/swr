@@ -1,7 +1,7 @@
-use crate::renderer::{Renderer};
-use crate::{Event, Game};
 use crate::platform::window::WindowConfig;
 use crate::platform::{NativePlatform, NativeWindow, Platform};
+use crate::renderer::Renderer;
+use crate::{Event, Game};
 
 pub struct App {
     platform: NativePlatform,
@@ -42,7 +42,10 @@ impl App {
             let renderer = self.renderer.as_mut().unwrap();
             game.render(renderer);
             renderer.flush();
-            self.window.as_ref().unwrap().present(renderer.framebuffer());
+            self.window
+                .as_ref()
+                .unwrap()
+                .present(renderer.framebuffer());
 
             // Cleanup
             events.clear();

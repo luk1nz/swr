@@ -21,7 +21,7 @@ impl Color {
 #[cfg(test)]
 mod tests {
     use super::*;
-    
+
     #[test]
     fn new_color_test() {
         let c = Color::new(1.0, 0.5, 0.1, 1.0);

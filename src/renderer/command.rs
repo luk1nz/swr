@@ -7,14 +7,13 @@ pub(crate) enum Command {
 }
 
 pub(crate) struct CommandBuffer {
-    commands: Vec<Command>
+    commands: Vec<Command>,
 }
-
 
 impl CommandBuffer {
     pub(crate) fn new() -> Self {
         Self {
-            commands: Vec::with_capacity(COMMAND_CAPACITY)
+            commands: Vec::with_capacity(COMMAND_CAPACITY),
         }
     }
 
@@ -60,7 +59,7 @@ mod tests {
     fn commands_returns_slice_in_order() {
         let mut cb = CommandBuffer::new();
         cb.add(Command::Clear(Color::GREEN));
-        
+
         let cmds = cb.commands();
         assert!(matches!(cmds[0], Command::Clear(_)));
     }

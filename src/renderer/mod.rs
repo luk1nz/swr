@@ -6,7 +6,13 @@ mod target;
 pub use color::Color;
 pub(crate) use target::Framebuffer;
 
-use crate::{WindowConfig, renderer::{command::{Command, CommandBuffer}, context::RenderContext}};
+use crate::{
+    WindowConfig,
+    renderer::{
+        command::{Command, CommandBuffer},
+        context::RenderContext,
+    },
+};
 
 pub struct Renderer {
     fb: Framebuffer,
