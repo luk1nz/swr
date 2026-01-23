@@ -27,8 +27,24 @@ impl Renderer {
         }
     }
 
+    pub fn width(&self) -> u32 {
+        self.fb.width()
+    }
+
+    pub fn height(&self) -> u32 {
+        self.fb.height()
+    }
+
     pub fn clear(&mut self, color: Color) {
         self.cb.add(Command::Clear(color));
+    }
+
+    pub fn resize(&mut self, w: u32, h: u32) {
+        self.fb.resize(w, h);
+    }
+
+    pub fn set_pixel(&mut self, x: u32, y: u32, color: Color) {
+        self.cb.add(Command::SetPixel { x, y, color });
     }
 
     pub(crate) fn framebuffer(&self) -> &Framebuffer {

@@ -32,6 +32,12 @@ impl Framebuffer {
         self.height
     }
 
+    pub(crate) fn resize(&mut self, w: u32, h: u32) {
+        self.width = w;
+        self.height = h;
+        self.buffer = vec![Pixel::default(); (w * h) as usize];
+    }
+
     #[allow(dead_code)]
     pub(crate) fn pixel(&self, x: u32, y: u32) -> Pixel {
         let pixel_idx = (y * self.width + x) as usize;
@@ -57,8 +63,11 @@ impl Framebuffer {
         }
     }
 
-    #[allow(dead_code)]
     pub(crate) fn set_pixel(&mut self, x: u32, y: u32, color: Color) {
+        if x >= self.width || y >= self.height {
+            return;
+        }
+
         let pixel_idx = (y * self.width + x) as usize;
         self.buffer[pixel_idx] = color.into();
     }
