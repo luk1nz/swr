@@ -4,6 +4,7 @@ const COMMAND_CAPACITY: usize = 2000;
 
 pub(crate) enum Command {
     Clear(Color),
+    SetPixel { x: u32, y: u32, color: Color },
 }
 
 pub(crate) struct CommandBuffer {

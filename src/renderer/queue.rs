@@ -14,6 +14,7 @@ impl Queue {
         let commands = cb.commands();
         commands.iter().for_each(|c| match c {
             Command::Clear(color) => target.clear(*color),
+            Command::SetPixel { x, y, color } => target.set_pixel(*x, *y, *color),
         });
     }
 }

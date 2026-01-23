@@ -26,26 +26,29 @@ impl App {
 
     pub fn run<G: Game>(mut self, mut game: G) {
         let mut events: Vec<Event> = Vec::with_capacity(10000);
+        let renderer = self.renderer.as_mut().unwrap();
+        let window = self.window.as_ref().unwrap();
+
         loop {
             while let Some(event) = self.platform.poll_event() {
-                events.push(event);
-            }
+                if let Event::WindowResized { w, h } = event {
+                    renderer.resize(w, h);
+                }
 
-            if events.iter().any(|e| matches!(e, Event::Quit)) {
-                return;
+                if let Event::Quit = event {
+                    return;
+                }
+
+                events.push(event);
             }
 
             // Update
             game.update(&events);
 
             // Render
-            let renderer = self.renderer.as_mut().unwrap();
             game.render(renderer);
             renderer.flush();
-            self.window
-                .as_ref()
-                .unwrap()
-                .present(renderer.framebuffer());
+            window.present(renderer.framebuffer());
 
             // Cleanup
             events.clear();

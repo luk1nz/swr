@@ -11,12 +11,12 @@ use super::window::WindowConfig;
 mod window;
 pub(crate) use window::WindowsWindow;
 
-use windows::Win32::Foundation::HMODULE;
+use windows::Win32::Foundation::{HMODULE, RECT};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, CreateWindowExW, DispatchMessageW, MSG, PM_REMOVE,
-    PeekMessageW, RegisterClassW, SW_SHOW, ShowWindow, TranslateMessage, WINDOW_EX_STYLE, WM_QUIT,
-    WNDCLASSW, WS_OVERLAPPEDWINDOW,
+    AdjustWindowRectEx, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, CreateWindowExW, DispatchMessageW,
+    MSG, PM_REMOVE, PeekMessageW, RegisterClassW, SW_SHOW, ShowWindow, TranslateMessage,
+    WINDOW_EX_STYLE, WM_QUIT, WNDCLASSW, WS_OVERLAPPEDWINDOW,
 };
 use windows::core::{PWSTR, w};
 
@@ -54,6 +54,21 @@ impl Platform for WindowsPlatform {
 
     fn create_window(&mut self, config: &WindowConfig) -> Self::Window {
         let mut title: Vec<u16> = config.title.encode_utf16().chain(once(0)).collect();
+
+        // Calculate window size for desired client size
+        let mut rect = RECT {
+            left: 0,
+            top: 0,
+            right: config.width as i32,
+            bottom: config.height as i32,
+        };
+        unsafe {
+            AdjustWindowRectEx(&mut rect, WS_OVERLAPPEDWINDOW, false, WINDOW_EX_STYLE(0))
+                .expect("Failed to adjust window rect");
+        }
+
+        let window_width = rect.right - rect.left;
+        let window_height = rect.bottom - rect.top;
         let hwnd = unsafe {
             CreateWindowExW(
                 WINDOW_EX_STYLE(0),
@@ -62,8 +77,8 @@ impl Platform for WindowsPlatform {
                 WS_OVERLAPPEDWINDOW,
                 CW_USEDEFAULT,
                 CW_USEDEFAULT,
-                config.width as i32,
-                config.height as i32,
+                window_width,
+                window_height,
                 None,
                 None,
                 Some(self.hinstance.into()),
