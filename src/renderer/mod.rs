@@ -1,6 +1,6 @@
 mod color;
 mod command;
-mod context;
+mod queue;
 mod target;
 
 pub use color::Color;
@@ -10,7 +10,7 @@ use crate::{
     WindowConfig,
     renderer::{
         command::{Command, CommandBuffer},
-        context::RenderContext,
+        queue::Queue,
     },
 };
 
@@ -36,8 +36,8 @@ impl Renderer {
     }
 
     pub(crate) fn flush(&mut self) {
-        let ctx = RenderContext::new();
-        ctx.execute(&self.cb, &mut self.fb);
+        let queue = Queue::new();
+        queue.submit(&self.cb, &mut self.fb);
         self.cb.reset();
     }
 }
