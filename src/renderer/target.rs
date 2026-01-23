@@ -1,3 +1,5 @@
+use std::mem::swap;
+
 use crate::Color;
 
 #[repr(C)]
@@ -70,6 +72,42 @@ impl Framebuffer {
 
         let pixel_idx = (y * self.width + x) as usize;
         self.buffer[pixel_idx] = color.into();
+    }
+
+    pub(crate) fn draw_line(&mut self, x1: u32, y1: u32, x2: u32, y2: u32, color: Color) {
+        // Convert to i32 upfront - avoids overflow on subtraction and simplifies arithmetic
+        let (mut x1, mut y1, mut x2, mut y2) = (x1 as i32, y1 as i32, x2 as i32, y2 as i32);
+
+        // Steep lines iterate over y instead of x to avoid gaps
+        let is_steep = (y2 - y1).abs() > (x2 - x1).abs();
+        if is_steep {
+            swap(&mut x1, &mut y1);
+            swap(&mut x2, &mut y2);
+        }
+
+        // Always iterate left-to-right
+        if x1 > x2 {
+            swap(&mut x1, &mut x2);
+            swap(&mut y1, &mut y2);
+        }
+
+        let dx = x2 - x1;
+        let dy = (y2 - y1).abs();
+        let y_step = (y2 - y1).signum();
+
+        let mut error = 0;
+        let mut y = y1;
+
+        for x in x1..=x2 {
+            let (px, py) = if is_steep { (y, x) } else { (x, y) };
+            self.set_pixel(px as u32, py as u32, color);
+
+            error += dy;
+            if error * 2 >= dx {
+                y += y_step;
+                error -= dx;
+            }
+        }
     }
 
     pub(crate) fn clear(&mut self, color: Color) {
