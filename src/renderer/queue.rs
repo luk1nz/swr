@@ -15,6 +15,13 @@ impl Queue {
         commands.iter().for_each(|c| match c {
             Command::Clear(color) => target.clear(*color),
             Command::SetPixel { x, y, color } => target.set_pixel(*x, *y, *color),
+            Command::DrawLine {
+                x1,
+                y1,
+                x2,
+                y2,
+                color,
+            } => target.draw_line(*x1, *y1, *x2, *y2, *color),
         });
     }
 }
